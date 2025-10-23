@@ -31,7 +31,7 @@ def _derive(mode, f0, f, x, i, h, args):
         return (f(x1, *args) - f(x2, *args)) * (0.5 / h)
     h = h * mode
     x1[i] += h
-    x2[i] += 2 * h
+    x2[i] += 3 * h
     f1 = f(x1, *args)
     f2 = f(x2, *args)
     return (-3 * f0 + 4 * f1 - f2) * (0.5 / h)
