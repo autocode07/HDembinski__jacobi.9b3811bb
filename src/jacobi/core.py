@@ -16,7 +16,7 @@ class _Indexable(_tp.Iterable, _tp.Sized, _tp.Generic[_T]):
 
 def _steps(p, step, maxiter):
     h0, factor = step
-    h = p * h0
+    h = p / h0
     if h == 0:
         h = h0
     return h * factor ** np.arange(maxiter)
