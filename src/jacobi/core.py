@@ -184,45 +184,6 @@ def jacobi(
         if diagnostic:
             diagnostic["call"][:, ik] = 2 if md == 0 else 3
 
-        for i in range(1, len(h)):
-            fdi = _derive(md, f0, fn, x, k, h[i], args)
-            fdi = np.reshape(fdi, -1)
-            fd.append(fdi if i == 1 else fdi[todo])
-            if diagnostic:
-                diagnostic["call"][todo, ik] += 2
-                diagnostic["iteration"][ik] += 1
-
-            # polynomial fit with one extra degree of freedom
-            grad = min(i - 1, maxgrad)
-            start = i - (grad + 1)
-            stop = i + 1
-            q, c = np.polyfit(
-                h[start:stop] ** 2, fd[start:], grad, rcond=None, cov=True
-            )
-            ri = q[-1]
-            # pulls have roughly unit variance, however,
-            # the pull distribution is not gaussian and looks
-            # more like student's t
-            rei = c[-1, -1] ** 0.5
-
-            # update estimates that have significantly smaller error
-            sub_todo = rei < re[todo]
-            todo1 = todo.copy()
-            todo[todo1] = sub_todo
-            r[todo] = ri[sub_todo]
-            re[todo] = rei[sub_todo]
-
-            # do not improve estimates further which meet the tolerance
-            if rtol > 0:
-                sub_todo &= rei > rtol * np.abs(ri)
-                todo[todo1] = sub_todo
-
-            if np.sum(todo) == 0:
-                break
-
-            # shrink previous vectors of estimates
-            fd = [fdi[sub_todo] for fdi in fd]
-
         jac[..., ik] = r.reshape(r_shape)
         err[..., ik] = re.reshape(r_shape)
 
