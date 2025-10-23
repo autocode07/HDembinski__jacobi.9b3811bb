@@ -11,7 +11,7 @@ class _Indexable(_tp.Iterable, _tp.Sized, _tp.Generic[_T]):
 
     def __getitem__(self, idx: int) -> _T:
         """Get item at index idx."""
-        ...  # pragma: no cover
+        raise NotImplementedError
 
 
 def _steps(p, step, maxiter):
