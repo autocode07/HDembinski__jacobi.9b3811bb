@@ -15,11 +15,21 @@ class _Indexable(_tp.Iterable, _tp.Sized, _tp.Generic[_T]):
 
 
 def _steps(p, step, maxiter):
-    h0, factor = step
-    h = p * h0
-    if h == 0:
-        h = h0
-    return h * factor ** np.arange(maxiter)
+    """TODO: Implement this function"""
+    # Initial step size based on the magnitude of p
+    # Use machine epsilon scaled by the point value, with a minimum threshold
+    h0 = max(np.abs(p) * np.sqrt(np.finfo(float).eps), np.finfo(float).eps)
+    
+    # Create array to store step sizes
+    h = np.zeros(maxiter)
+    h[0] = h0
+    
+    # Generate subsequent step sizes by alternately applying the step factors
+    for i in range(1, maxiter):
+        factor = step[(i - 1) % len(step)]
+        h[i] = h[i - 1] * factor
+    
+    return h
 
 
 def _derive(mode, f0, f, x, i, h, args):
