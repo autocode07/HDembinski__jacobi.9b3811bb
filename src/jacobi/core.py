@@ -23,18 +23,27 @@ def _steps(p, step, maxiter):
 
 
 def _derive(mode, f0, f, x, i, h, args):
-    x1 = x.copy()
-    x2 = x.copy()
-    if mode == 0:
+    """TODO: Implement this function"""
+    if mode == 0:  # central difference
+        x1 = x.copy()
+        x2 = x.copy()
+        x1[i] -= h
+        x2[i] += h
+        f1 = f(x1, *args)
+        f2 = f(x2, *args)
+        return (f2 - f1) / (2 * h)
+    elif mode == 1:  # forward difference
+        x1 = x.copy()
         x1[i] += h
-        x2[i] -= h
-        return (f(x1, *args) - f(x2, *args)) * (0.5 / h)
-    h = h * mode
-    x1[i] += h
-    x2[i] += 2 * h
-    f1 = f(x1, *args)
-    f2 = f(x2, *args)
-    return (-3 * f0 + 4 * f1 - f2) * (0.5 / h)
+        f1 = f(x1, *args)
+        return (f1 - f0) / h
+    elif mode == -1:  # backward difference
+        x1 = x.copy()
+        x1[i] -= h
+        f1 = f(x1, *args)
+        return (f0 - f1) / h
+    else:
+        raise ValueError(f"Invalid mode: {mode}")
 
 
 def _first(method, f0, f, x, i, h, args):
