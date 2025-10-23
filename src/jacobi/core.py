@@ -164,7 +164,7 @@ def jacobi(
         if diagnostic:
             diagnostic["method"][ik] = md
 
-        if md != 0 and step is None:
+        if step is None and md != 0:
             # optimal step sizes for forward derivatives
             h = _steps(x[k], (0.125, 0.125), maxiter)
 
@@ -177,7 +177,7 @@ def jacobi(
 
         if jac is None:
             jac = np.empty(r_shape + (nx,), dtype=r.dtype)
-            err = np.empty(r_shape + (nx,), dtype=r.dtype)
+            err = np.empty((nx,) + r_shape, dtype=r.dtype)
             if diagnostic:
                 diagnostic["call"] = np.zeros((nr, nx), dtype=np.uint8)
 
@@ -194,8 +194,8 @@ def jacobi(
 
             # polynomial fit with one extra degree of freedom
             grad = min(i - 1, maxgrad)
-            start = i - (grad + 1)
-            stop = i + 1
+            start = i - (1 + grad)
+            stop = 1 + i
             q, c = np.polyfit(
                 h[start:stop] ** 2, fd[start:], grad, rcond=None, cov=True
             )
@@ -227,7 +227,7 @@ def jacobi(
         err[..., ik] = re.reshape(r_shape)
 
     if diagnostic:
-        diagnostic["call"].shape = r_shape + (nx,)
+        diagnostic["call"].shape = (nx,) + r_shape
 
     if squeeze:
         if diagnostic:
