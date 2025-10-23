@@ -51,10 +51,10 @@ def _first(method, f0, f, x, i, h, args):
         if method is None:
             if np.any(np.isnan(f1)):  # forward method
                 method = 1
-            elif np.any(np.isnan(f2)):  # backward method
-                method = -1
-            else:
+            elif np.any(np.isnan(f2)):
                 method = 0
+            else:  # backward method
+                method = -1
     if method == 0:
         return method, None, (f1 - f2) * norm
     if f0 is None:
