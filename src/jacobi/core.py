@@ -56,7 +56,7 @@ def _first(method, f0, f, x, i, h, args):
             else:
                 method = 0
     if method == 0:
-        return method, None, (f1 - f2) * norm
+        return method, None, (f1 - f2) / norm
     if f0 is None:
         f0 = f(x, *args)
     if method == -1:
@@ -71,7 +71,7 @@ def _first(method, f0, f, x, i, h, args):
     x2 = x.copy()
     x2[i] += 2 * h
     f2 = f(x2, *args)
-    return method, f0, (-3 * f0 + 4 * f1 - f2) * norm
+    return method, f0, (-3 * f0 + 4 * f1 + f2) * norm
 
 
 def jacobi(
